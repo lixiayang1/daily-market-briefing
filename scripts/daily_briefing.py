@@ -14,6 +14,8 @@ import csv, io, json, os, re, subprocess, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 
 SITE = os.environ.get("SITE_BASE", "https://lixiayang1.github.io/daily-market-briefing")
+# 读者访问入口（微信不拦截 kimi.link；数据由每日同步任务从 GitHub 构建发布）
+READER_SITE = os.environ.get("READER_SITE_BASE", "https://daily-market-briefing.ok.kimi.link")
 CST = timezone(timedelta(hours=8))
 TODAY = datetime.now(CST).date()
 TODAY_S = TODAY.isoformat()
@@ -429,7 +431,7 @@ def build_push(m, v, weekly=False):
         focus_label = "**▍今日重点**"
     return "\n\n".join([
         title_line,
-        f"### 📂 [点这里 → 网站归档与历史简报]({SITE}/)",
+        f"### 📂 [点这里 → 网站归档与历史简报]({READER_SITE}/)",
         f"数据截至：美股 {int(d_us[5:7])}月{int(d_us[8:10])}日收盘；港股 {int(d_hk[5:7])}月{int(d_hk[8:10])}日收盘；A股 {int(d_a[5:7])}月{int(d_a[8:10])}日收盘" + ("；本周=最近5个交易日" if weekly else ""),
         f"![指数总表]({SITE}/briefings/img/{TODAY_S}-table.png)",
         "**▍个股观察**\n\n" + nvda_commentary(nv, weekly) + "\n\n" + abnb_commentary(ab, weekly),
@@ -735,7 +737,7 @@ def phase_notify():
         server_chan(payload["title"], payload["desp"])
     elif ok:
         server_chan(f"简报 {TODAY.month}月{TODAY.day}日｜已是最新，跳过",
-                    f"### 📂 [网站归档]({SITE}/)\n\n今日无需更新（最新交易日已覆盖），网站运行正常。\n\n以上为市场分析，不构成投资建议。")
+                    f"### 📂 [网站归档]({READER_SITE}/)\n\n今日无需更新（最新交易日已覆盖），网站运行正常。\n\n以上为市场分析，不构成投资建议。")
     else:
         server_chan(f"简报 {TODAY.month}月{TODAY.day}日｜异常",
                     f"云端任务异常：网站验证未通过（{SITE}）。请检查 GitHub Actions 运行日志。\n\n以上为市场分析，不构成投资建议。")
